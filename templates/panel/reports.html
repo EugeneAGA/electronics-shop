@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Отчёты</h3>
+<form class="row g-2 mb-3" method="get" data-auto-filter>
+  <div class="col-auto"><label class="form-label">С</label><input class="form-control" type="date" name="from" required value="{{ d_from }}"></div>
+  <div class="col-auto"><label class="form-label">По</label><input class="form-control" type="date" name="to" required value="{{ d_to }}"></div>
+  <div class="col-auto d-flex align-items-end"><button class="btn btn-outline-secondary w-100 filter-fallback">Применить</button><a class="btn btn-outline-secondary w-100 filter-reset" href="/panel/reports">Сбросить</a></div>
+</form>
+
+<div class="row">
+  <div class="col-md-3"><div class="card text-center"><div class="card-body">
+    <h4>{{ totals.orders }}</h4><small class="text-muted">оплаченных заказов</small></div></div></div>
+  <div class="col-md-3"><div class="card text-center"><div class="card-body">
+    <h4>{{ totals.revenue|money }}</h4><small class="text-muted">выручка за период</small></div></div></div>
+  <div class="col-md-3"><div class="card text-center"><div class="card-body">
+    <h4>{{ totals.avg_check|money }}</h4><small class="text-muted">средний чек</small></div></div></div>
+  <div class="col-md-3"><div class="card text-center"><div class="card-body">
+    <h4>{{ low|length }}</h4><small class="text-muted">товаров с низким остатком сейчас</small></div></div></div>
+</div>
+
+<h5>Топ товаров по выручке</h5>
+{% set maxv = top[0].revenue if top else 1 %}
+<div class="table-responsive"><table class="table table-bordered">
+<tbody>
+{% for t in top %}
+<tr>
+  <td style="width:230px">{{ t.product_name }}</td>
+  <td><div class="progress" style="height:18px">
+    <div class="progress-bar" data-w="{{ (t.revenue / maxv * 100) if maxv else 0 }}"></div></div></td>
+  <td style="width:150px" class="text-end">{{ t.revenue|money }}</td>
+</tr>
+{% else %}
+<tr><td class="text-muted">Нет продаж за период.</td></tr>
+{% endfor %}
+</tbody></table></div>
+
+<h5>Продажи по товарам за период</h5>
+<div class="table-responsive"><table class="table table-bordered">
+<thead class="table-light"><tr><th>Товар</th><th>Продано, шт.</th><th>Выручка</th></tr></thead>
+<tbody>
+{% for r in report %}
+<tr><td>{{ r.product_name }}</td><td>{{ r.sold_qty }}</td><td>{{ r.revenue|money }}</td></tr>
+{% else %}
+<tr><td colspan="3" class="text-muted">Нет данных за период.</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endblock %}

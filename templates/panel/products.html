@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Управление товарами</h3>
+<div class="card"><div class="card-body">
+<h5 class="mt-0">{{ 'Редактирование: ' + edit.name if edit else 'Новый товар' }}</h5>
+<form method="post" action="/panel/products/save" class="row g-2">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {% if edit %}<input type="hidden" name="pid" value="{{ edit.product_id }}">{% endif %}
+  <div class="col-md-3"><label class="form-label">Артикул</label>
+    <input class="form-control" name="article" required value="{{ edit.article if edit else '' }}"></div>
+  <div class="col-md-5"><label class="form-label">Название</label>
+    <input class="form-control" name="name" required value="{{ edit.name if edit else '' }}"></div>
+  <div class="col-md-4"><label class="form-label">Категория</label>
+    <select class="form-select" name="category_id">
+      {% for c in cats %}<option value="{{ c.category_id }}" {{ 'selected' if edit and edit.category_id == c.category_id }}>{{ c.name }}</option>{% endfor %}
+    </select></div>
+  <div class="col-md-4"><label class="form-label">Производитель</label>
+    <select class="form-select" name="manufacturer_id"><option value="">— не указан —</option>
+      {% for m in mans %}<option value="{{ m.manufacturer_id }}" {{ 'selected' if edit and edit.manufacturer_id == m.manufacturer_id }}>{{ m.name }}</option>{% endfor %}
+    </select></div>
+  <div class="col-md-4"><label class="form-label">Новый производитель</label>
+    <input class="form-control" name="new_manufacturer" placeholder="если нет в списке"></div>
+  <div class="col-md-2"><label class="form-label">Цена, ₽</label>
+    <input class="form-control" type="number" step="0.01" min="0.01" name="price" required value="{{ edit.price if edit else '' }}"></div>
+  {% if not edit %}
+  <div class="col-md-2"><label class="form-label">Остаток, шт.</label>
+    <input class="form-control" type="number" min="0" name="stock_qty" value="0"></div>
+  {% endif %}
+  <div class="col-12"><label class="form-label">Описание</label>
+    <textarea class="form-control" name="description" rows="2">{{ edit.description if edit else '' }}</textarea></div>
+  <div class="col-12">
+    <button class="btn btn-primary">{{ 'Сохранить' if edit else 'Добавить товар' }}</button>
+    {% if edit %}<a class="btn btn-secondary" href="/panel/products">Отмена</a>{% endif %}
+  </div>
+</form>
+</div></div>
+
+<form class="row g-2 mb-2" method="get" data-auto-filter>
+  <div class="col-md-5"><input class="form-control" name="q" value="{{ search }}" placeholder="Поиск" data-live></div>
+  <div class="col-md-3"><select class="form-select" name="show">
+    <option value="active" {{ 'selected' if show=='active' }}>Активные</option>
+    <option value="archive" {{ 'selected' if show=='archive' }}>Архив</option>
+    <option value="all" {{ 'selected' if show=='all' }}>Все</option></select></div>
+  <div class="col-md-2"><button class="btn btn-outline-secondary w-100 filter-fallback">Применить</button><a class="btn btn-outline-secondary w-100 filter-reset" href="/panel/products">Сбросить</a></div>
+</form>
+
+<form method="post" action="/panel/products/archive" data-confirm="Изменить состояние выбранных товаров?">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="mb-2 archive-actions">
+    <button class="btn btn-outline-secondary btn-sm" name="state" value="0">В архив</button>
+    <button class="btn btn-outline-secondary btn-sm" name="state" value="1">Вернуть в каталог</button>
+  </div>
+  <div class="table-responsive"><table class="table table-bordered">
+    <thead class="table-light"><tr>
+      <th style="width:34px"><input type="checkbox" id="checkAll" aria-label="Выбрать все товары"></th>
+      <th>ID</th><th>Товар</th><th>Категория</th><th>Цена</th><th>Остаток</th><th>Статус</th><th></th></tr></thead>
+    <tbody>
+    {% for p in products %}
+    <tr>
+      <td><input type="checkbox" class="row-check" aria-label="Выбрать {{ p.name }}" name="ids" value="{{ p.product_id }}"></td>
+      <td>{{ p.product_id }}</td>
+      <td>{{ p.name }}<br><small class="text-muted">{{ p.article }}</small></td>
+      <td>{{ p.category }}</td><td>{{ p.price|money }}</td><td>{{ p.stock_qty }}</td>
+      <td>{% if p.is_active %}<span class="badge bg-green">активен</span>
+          {% else %}<span class="badge bg-secondary">архив</span>{% endif %}</td>
+      <td><a class="btn btn-outline-secondary btn-sm" href="/panel/products/{{ p.product_id }}/edit">Изменить</a></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8" class="text-muted">Ничего не найдено.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</form>
+{% endblock %}

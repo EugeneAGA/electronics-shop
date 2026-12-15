@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+{% if current_user.role in ['sales_manager','admin'] %}
+  <a href="/panel/orders" class="btn btn-link px-0">&larr; К списку заказов</a>
+{% else %}
+  <a href="/orders" class="btn btn-link px-0">&larr; К моим заказам</a>
+{% endif %}
+
+<h3>Заказ №{{ o.order_id }}</h3>
+<p class="text-muted">Клиент: {{ o.full_name }} ({{ o.email }}) · Дата: {{ o.created_at|dt }}</p>
+<p>Статус: <span class="badge bg-{{ STATUSES[o.status][1] }}">{{ STATUSES[o.status][0] }}</span></p>
+<p>Адрес доставки: {{ o.delivery_address }}</p>
+
+<h5>Состав заказа</h5>
+<div class="table-responsive"><table class="table table-bordered">
+<thead class="table-light"><tr><th>Товар</th><th>Артикул</th><th>Цена</th><th>Кол-во</th><th>Сумма</th></tr></thead>
+<tbody>
+{% for i in items %}
+<tr><td>{{ i.name }}</td><td>{{ i.article }}</td><td>{{ i.unit_price|money }}</td>
+    <td>{{ i.quantity }}</td><td>{{ (i.unit_price * i.quantity)|money }}</td></tr>
+{% endfor %}
+<tr><td colspan="4" class="text-end"><b>Итого:</b></td><td><b>{{ o.total_amount|money }}</b></td></tr>
+</tbody></table></div>
+
+<h5>Оплата</h5>
+<div class="table-responsive"><table class="table table-bordered">
+<thead class="table-light"><tr><th>Сумма</th><th>Способ</th><th>Статус</th><th>Дата</th><th></th></tr></thead>
+<tbody>
+{% for p in pays %}
+<tr>
+  <td>{{ p.amount|money }}</td><td>{{ p.method_name }}</td>
+  <td>{% if p.status == 'completed' %}<span class="badge bg-green">оплачен</span>
+      {% else %}<span class="badge bg-amber">ожидает</span>{% endif %}</td>
+  <td>{{ p.paid_at|dt }}</td>
+  <td>{% if p.status == 'pending' and current_user.role in ['sales_manager','admin'] %}
+    <form method="post" action="/panel/payments/{{ p.payment_id }}/complete">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="btn btn-primary btn-sm">Подтвердить платёж</button></form>
+  {% endif %}</td>
+</tr>
+{% else %}
+<tr><td colspan="5" class="text-muted">Платёж не зарегистрирован.</td></tr>
+{% endfor %}
+</tbody></table></div>
+
+{% if current_user.role in ['sales_manager','admin'] and TRANSITIONS[o.status] %}
+<div class="card"><div class="card-body">
+<h5 class="mt-0">Сменить статус</h5>
+<form method="post" action="/panel/orders/{{ o.order_id }}/status" class="row g-2">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="col-auto"><select class="form-select" name="status">
+    {% for s in TRANSITIONS[o.status] %}<option value="{{ s }}">{{ STATUSES[s][0] }}</option>{% endfor %}
+  </select></div>
+  <div class="col-auto"><button class="btn btn-primary">Применить</button></div>
+</form>
+</div></div>
+{% endif %}
+{% endblock %}

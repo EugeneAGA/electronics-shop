@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Заказы клиентов</h3>
+<form class="row g-2 mb-3" method="get" data-auto-filter>
+  <div class="col-md-4"><input class="form-control" name="q" value="{{ search }}" placeholder="Клиент или № заказа" data-live></div>
+  <div class="col-md-3"><select class="form-select" name="status">
+    <option value="">Все статусы</option>
+    {% for s, l in STATUSES.items() %}<option value="{{ s }}" {{ 'selected' if st == s }}>{{ l[0] }} ({{ counts.get(s, 0) }})</option>{% endfor %}
+  </select></div>
+  <div class="col-md-2"><button class="btn btn-outline-secondary w-100 filter-fallback">Применить</button><a class="btn btn-outline-secondary w-100 filter-reset" href="/panel/orders">Сбросить</a></div>
+</form>
+
+<div class="table-responsive"><table class="table table-bordered">
+<thead class="table-light"><tr><th>№</th><th>Клиент</th><th>Дата</th><th>Сумма</th><th>Статус</th><th>Сменить статус</th><th></th></tr></thead>
+<tbody>
+{% for o in orders %}
+<tr>
+  <td>{{ o.order_id }}</td>
+  <td>{{ o.full_name }}<br><small class="text-muted">{{ o.email }}</small></td>
+  <td>{{ o.created_at|dt }}</td><td>{{ o.total_amount|money }}</td>
+  <td><span class="badge bg-{{ STATUSES[o.status][1] }}">{{ STATUSES[o.status][0] }}</span></td>
+  <td>{% if TRANSITIONS[o.status] %}
+    <form method="post" action="/panel/orders/{{ o.order_id }}/status" class="d-flex gap-1">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <select class="form-select form-select-sm" name="status">
+        {% for s in TRANSITIONS[o.status] %}<option value="{{ s }}">{{ STATUSES[s][0] }}</option>{% endfor %}</select>
+      <button class="btn btn-primary btn-sm">ОК</button>
+    </form>{% else %}—{% endif %}</td>
+  <td><a class="btn btn-outline-secondary btn-sm" href="/order/{{ o.order_id }}">Детали</a></td>
+</tr>
+{% else %}
+<tr><td colspan="7" class="text-muted">Заказов не найдено.</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endblock %}

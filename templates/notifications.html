@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Уведомления</h3>
+<form method="post" action="/notifications/read" class="mb-3">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <button class="btn btn-outline-secondary btn-sm">Отметить всё прочитанным</button>
+</form>
+{% if rows %}
+<ul class="list-group">
+  {% for n in rows %}
+  <li class="list-group-item {% if not n.is_read %}list-group-item-info{% endif %}">
+    {{ n.message }}<br><small class="text-muted">{{ n.created_at|dt }}</small>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="text-muted">Уведомлений пока нет.</p>
+{% endif %}
+{% endblock %}

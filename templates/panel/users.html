@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Пользователи и роли</h3>
+<div class="card"><div class="card-body">
+<h5 class="mt-0">Новый пользователь</h5>
+<form method="post" class="row g-2">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="col-md-4"><label class="form-label">Фамилия<input class="form-control" name="last_name" required></label></div>
+<div class="col-md-4"><label class="form-label">Имя<input class="form-control" name="first_name" required></label></div>
+<div class="col-md-4"><label class="form-label">Отчество<input class="form-control" name="middle_name" ></label></div>
+  <div class="col-md-3"><label class="form-label">Email</label><input class="form-control" type="email" name="email" required></div>
+  <div class="col-md-3"><label class="form-label">Пароль</label><input class="form-control" type="password" name="password" required minlength="4"></div>
+  <div class="col-md-3"><label class="form-label">Роль</label>
+    <select class="form-select" name="role">{% for r, l in ROLES.items() %}<option value="{{ r }}">{{ l }}</option>{% endfor %}</select></div>
+  <div class="col-12"><button class="btn btn-primary">Создать</button></div>
+</form>
+</div></div>
+
+<div class="table-responsive"><table class="table table-bordered">
+<thead class="table-light"><tr><th>ID</th><th>Пользователь</th><th>Роль</th><th>Заказов</th><th>Изменить роль</th><th></th></tr></thead>
+<tbody>
+{% for u in users %}
+<tr>
+  <td>{{ u.user_id }}</td>
+  <td>{{ u.full_name }}<br><small class="text-muted">{{ u.email }}</small></td>
+  <td>{{ ROLES[u.role] }}</td><td>{{ u.orders_cnt }}</td>
+  <td>{% if u.user_id != current_user.user_id %}<form method="post" class="d-flex gap-1">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="uid" value="{{ u.user_id }}">
+    <select class="form-select form-select-sm" name="role">
+      {% for r, l in ROLES.items() %}<option value="{{ r }}" {{ 'selected' if u.role == r }}>{{ l }}</option>{% endfor %}</select>
+    <button class="btn btn-primary btn-sm">Сохранить</button></form>{% else %}<small class="text-muted">Ваш аккаунт</small>{% endif %}</td>
+  <td>{% if u.user_id != current_user.user_id %}<form method="post" action="/panel/users/{{ u.user_id }}/delete" data-confirm="Удалить {{ u.full_name }}?">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-outline-danger btn-sm">Удалить</button></form>{% endif %}</td>
+</tr>
+{% endfor %}
+</tbody></table></div>
+{% endblock %}

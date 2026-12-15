@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Склад</h3>
+{% if low %}
+<div class="alert alert-warning">
+  <b>Заканчиваются на складе ({{ low|length }}):</b>
+  {% for l in low %}{{ l.name }} — {{ l.stock_qty }} шт.{{ '; ' if not loop.last }}{% endfor %}
+</div>
+{% endif %}
+
+<div class="card"><div class="card-body">
+<h5 class="mt-0">Поступление товара</h5>
+<form method="post" class="row g-2">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="col-md-5"><label class="form-label">Товар</label>
+    <select class="form-select" name="pid">
+      {% for p in products %}<option value="{{ p.product_id }}">{{ p.name }} (остаток {{ p.stock_qty }})</option>{% endfor %}</select></div>
+  <div class="col-md-2"><label class="form-label">Количество</label>
+    <input class="form-control" type="number" min="1" name="qty" value="10" required></div>
+  <div class="col-md-5"><label class="form-label">Примечание</label>
+    <input class="form-control" name="note" placeholder="Партия от поставщика №..."></div>
+  <div class="col-12"><button class="btn btn-primary">Принять на склад</button></div>
+</form>
+</div></div>
+
+<h5>История складских операций</h5>
+<div class="table-responsive"><table class="table table-bordered">
+<thead class="table-light"><tr><th>Дата</th><th>Товар</th><th>Тип</th><th>Кол-во, шт.</th><th>Примечание</th></tr></thead>
+<tbody>
+{% for m in moves %}
+<tr><td>{{ m.created_at|dt }}</td><td>{{ m.name }}</td>
+<td>{{ 'поступление' if m.movement_type == 'receipt' else ('отгрузка' if m.movement_type == 'shipment' else 'корректировка') }}</td>
+<td>{{ '+' if m.qty_change > 0 }}{{ m.qty_change }}</td><td>{{ m.note or '—' }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name }}{% endblock %}
+{% block content %}
+<a href="/" class="btn btn-link px-0">&larr; Назад в каталог</a>
+<div class="card"><div class="card-body">
+  <h4>{{ p.name }}</h4>
+  <p class="text-muted">Артикул: {{ p.article }} · Категория: {{ p.category }}{% if p.manufacturer %} · Производитель: {{ p.manufacturer }}{% endif %}</p>
+  <p>{{ p.description or '' }}</p>
+  <p class="price fs-4">{{ p.price|money }}</p>
+  <p>{% if p.stock_qty > 0 %}<span class="badge bg-green">В наличии: {{ p.stock_qty }} шт.</span>
+     {% else %}<span class="badge bg-secondary">Нет в наличии</span>{% endif %}</p>
+  {% if p.stock_qty > 0 %}
+  <form method="post" action="/cart/add" class="row g-2 align-items-center">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="pid" value="{{ p.product_id }}">
+    <div class="col-auto"><label class="col-form-label">Количество:</label></div>
+    <div class="col-auto"><input class="form-control" type="number" name="qty" value="1" min="1" max="{{ p.stock_qty }}" style="width:90px"></div>
+    <div class="col-auto"><button class="btn btn-primary">Добавить в корзину</button></div>
+  </form>
+  {% endif %}
+</div></div>
+{% endblock %}
